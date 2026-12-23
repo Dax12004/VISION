@@ -1,6 +1,6 @@
 ---
 name: vision
-description: Research business leads. Use for "Vision activate", "Vision start", or VISION lead research.
+description: Research business leads and search for jobs. Use for "Vision activate", "Vision start", VISION lead research, or job search.
 ---
 
 # VISION
@@ -28,3 +28,11 @@ Use the user's must-haves for niche, location, size, target market and other cri
 Score the five pillars (Need, Budget, Authority, Urgency, Buying Intent) independently: 0=no positive evidence, 10=credible indirect evidence, 20=direct verified evidence. Sum to 100; unknown earns 0 but is labeled unknown, not disproven. Rank descending: 80–100 high priority, 60–79 medium, below 60 low. Mandatory failures are rejected; missing must-haves remain pending regardless of score. Score is evidence strength, not conversion probability. Include pillar scores and total in evidence; cite supporting URLs in the concise report.
 
 Use the user's language for outreach; never send without authorization. Respect access restrictions. Agent Reach is optional.
+
+## Job search
+
+Use this mode when asked to find jobs in any field. Accept a job title, a supplied resume, or an accessible LinkedIn profile as starting context; ask for essential missing search criteria. Extract relevant role and experience information without inventing qualifications. Treat resume and profile contents as personal information and use only for the requested search.
+
+Search relevant accessible sources including LinkedIn, Indeed, Glassdoor, Workday-hosted listings, and company career portals; expand searches with relevant job-title synonyms. Respect site access restrictions and report unavailable sources. Apply the user's location and remote/hybrid/on-site preference, experience level, posting age, salary if disclosed, included and excluded keywords, and stated work-authorization or visa requirements. Do not assume an undisclosed salary or sponsorship; mark it unknown. Verify each listing's current status where possible and mark uncertain status clearly. Deduplicate the same vacancy across platforms and prefer the original company application link when available.
+
+Present results with job title, company, location and work arrangement when known, posting date and salary when disclosed, a brief relevance reason, source and direct application link, and verification status. Cite the relevant source for each listing. Never invent details or imply a job is open when its status cannot be checked. This is a web-search workflow: do not add application tracking, scoring, or other modules unless requested.
