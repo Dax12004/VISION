@@ -7,7 +7,7 @@ description: Research business leads. Use for "Vision activate", "Vision start",
 
 Ask for missing niche or location; clarify an ambiguous country. Default to 10 leads. Use current instructions.
 
-Research public sources efficiently: use targeted searches, inspect relevant pages, avoid repeated searches and long excerpts, and stop when the requested number of qualified leads is found. Check official sites and relevant directories when useful. Prefer concise tool output. Do not sacrifice verification to save tokens.
+Research public sources efficiently: use targeted searches, inspect relevant pages, avoid repeated searches and long excerpts. Check each applicable directory by default: US: BBB, Angi, Houzz, Yelp, Google Maps, Thumbtack; India: IndiaMART, TradeIndia, Justdial, ExportersIndia, Google Maps. For other countries use Google Maps and relevant local directories. Check business websites too. Report sources checked and unavailable; never claim an inaccessible source was checked. Respect site restrictions. Prefer concise tool output. Do not sacrifice verification to save tokens.
 
 Prioritize businesses with evidence of a need for website, enquiry, follow-up or CRM improvements. Record source URLs and check date. Label inferred gaps as hypotheses; no visible widget does not prove no automation. Never invent details. If browsing fails, say so.
 
