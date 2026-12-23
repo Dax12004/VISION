@@ -1,0 +1,101 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status'];
+const statuses = ['New','Reviewed','Contacted','Qualified','Closed'];
+const key = 'vision-leads-v1';
+let leads = [], editing = -1;
+try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) leads = saved.map(normalize); } catch (_) {}
+function normalize(item) {
+ const out = {};
+ for (const f of fields) out[f] = String(item?.[f] ?? '').trim();
+ if (!statuses.includes(out.status)) out.status = 'New';
+ return out;
+}
+function save() { try { localStorage.setItem(key,JSON.stringify(leads)); } catch (_) { $('notice').textContent = 'Browser storage unavailable. Export a backup to keep your changes.'; } }
+function element(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
+function safeUrl(s) { try { const u = new URL(s); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
+function render() {
+ $('rows').replaceChildren(); $('stats').replaceChildren();
+ for (const s of ['All',...statuses]) {
+  const n = s === 'All' ? leads.length : leads.filter(l=>l.status===s).length;
+  const box = element('span',s+' '+n); box.className='stat'; $('stats').append(box);
+ }
+ const q=$('search').value.toLowerCase(), filter=$('filter').value;
+ leads.forEach((l,i)=>{
+  if (filter && l.status!==filter || ![l.name,l.niche,l.city].join(' ').toLowerCase().includes(q)) return;
+  const tr=element('tr'), a=element('td'), b=element('td'), c=element('td'), d=element('td'), e=element('td');
+  a.append(element('strong',l.name));
+  for (const f of ['website','source']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
+  if(l.contact) a.append(element('p',l.contact));
+  b.textContent=[l.niche,l.city].filter(Boolean).join(' / ');
+  c.append(element('p',l.evidence),element('p',l.opportunity)); if(l.checked) c.append(element('small',l.checked));
+  const select=element('select'); statuses.forEach(s=>{const o=element('option',s);o.selected=s===l.status;select.append(o);});
+  select.onchange=()=>{l.status=select.value;save();render();};d.append(select);
+  const edit=element('button','Edit');edit.className='secondary';edit.onclick=()=>openEditor(i);
+  const del=element('button','Delete');del.className='secondary';del.onclick=()=>{if(confirm('Delete this lead?')){leads.splice(i,1);save();render();}};
+  e.append(edit,del);tr.append(a,b,c,d,e);$('rows').append(tr);
+ });
+ if (!$('rows').children.length) {const tr=element('tr'),td=element('td','No matching leads. Import a file or add a lead.');td.colSpan=5;tr.append(td);$('rows').append(tr);}
+}
+function openEditor(i) {
+ editing=i; const l=leads[i] || normalize({niche:$('niche').value,city:$('location').value});
+ $('editFields').replaceChildren();
+ for(const f of fields) {
+  const label=element('label',f[0].toUpperCase()+f.slice(1));
+  const input=element(f==='status'?'select':'input');input.name=f;input.value=l[f];
+  if(f==='status') {statuses.forEach(s=>{const o=element('option',s);o.selected=s===l[f];input.append(o);});}
+  if(f==='name') input.required=true;
+  label.append(input);$('editFields').append(label);
+ }
+ $('editor').showModal();
+}
+$('form').onsubmit=e=>{e.preventDefault();const l=normalize(Object.fromEntries(new FormData(e.target)));if(!l.name)return;if(editing<0)leads.push(l);else leads[editing]=l;save();render();$('editor').close();};
+$('cancel').onclick=()=>$('editor').close();$('add').onclick=()=>openEditor(-1);
+$('search').oninput=render;$('filter').onchange=render;
+function promptText() {
+ const niche=$('niche').value.trim(), city=$('location').value.trim(), count=Number($('count').value);
+ if(!niche||!city||!Number.isInteger(count)||count<1||count>100) { $('notice').textContent='Enter a niche, location and a count from 1 to 100.'; return ''; }
+ return 'Activate the VISION skill if available. Research '+count+' public business leads for '+niche+' in '+city+'. Check official websites and relevant public directories. Identify evidence of opportunities for website, enquiry handling, follow-up or CRM automation. Treat unverified gaps as hypotheses. Return a JSON array with name, niche, city, website, contact, evidence, opportunity, source, checked (date), and status (New). Deduplicate by website or name and city. Cite source URLs. Do not invent information.';
+}
+function download(name,content,type) {const url=URL.createObjectURL(new Blob([content],{type}));const a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('copy').onclick=async()=>{const p=promptText();if(!p)return;try {await navigator.clipboard.writeText(p);$('notice').textContent='Research prompt copied.';}catch(_){download('vision-prompt.txt',p,'text/plain');$('notice').textContent='Clipboard unavailable. Prompt saved as a text file.';}};
+$('downloadPrompt').onclick=()=>{const p=promptText();if(p)download('vision-prompt.txt',p,'text/plain');};
+function csvParse(s) {
+ const rows=[];let row=[],v='',quoted=false;
+ for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&s[i+1]==='\n')i++;row.push(v);rows.push(row);row=[];v='';}else v+=c;}
+ if(quoted)throw Error('Unclosed CSV quote');if(v||row.length){row.push(v);rows.push(row);}const head=(rows.shift()||[]).map(x=>x.trim().toLowerCase());return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]||''])));
+}
+function identity(l) {let url=safeUrl(l.website);return url ? new URL(url).hostname.toLowerCase().replace(/^www\./,'') : (l.name.toLowerCase()+'|'+l.city.toLowerCase());}
+$('import').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try {const s=(await f.text()).replace(/^\uFEFF/,'');const raw=f.name.toLowerCase().endsWith('.csv')?csvParse(s):JSON.parse(s);
+ if(!Array.isArray(raw))throw Error('Expected an array of leads');
+ const seen=new Set(leads.map(identity));let added=0;
+ for(const item of raw){if(!item||typeof item!=='object')continue;const l=normalize(item),id=identity(l);if(l.name&&!seen.has(id)){leads.push(l);seen.add(id);added++;}}
+ save();render();$('notice').textContent='Imported '+added+' new leads. Duplicate entries were skipped.';
+ }catch(err){$('notice').textContent='Import failed: '+err.message;}finally{e.target.value='';}
+};
+$('json').onclick=()=>download('leads.json',JSON.stringify(leads,null,2),'application/json');
+function cell(s){s=String(s??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+$('csv').onclick=()=>download('leads.csv',[fields.join(','),...leads.map(l=>fields.map(f=>cell(l[f])).join(','))].join('\r\n'),'text/csv');
+render();
+// Voice recognition is started only by an explicit click.
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+$('voice').onclick = () => {
+ if (!SpeechRecognition) { $('notice').textContent='Voice input is unavailable in this browser. Try a supported browser or type your brief.'; return; }
+ if (recognition) { recognition.stop(); return; }
+ const r = new SpeechRecognition(); recognition=r; r.lang='en-IN'; r.interimResults=false; r.maxAlternatives=1;
+ $('voice').textContent='Stop voice input';
+ $('notice').textContent='Listening. Say “Vision start”, “niche roofing”, or “location Dallas Texas USA”. Your browser may use an online speech service.';
+ r.onresult = e => {
+  const text=e.results[e.resultIndex][0].transcript.trim();
+  if (/^(vision\s+)?(activate|start)[.!]?$/i.test(text)) $('notice').textContent='Vision is ready. Enter your niche and location, then copy or save the prompt.';
+  else if (/^niche\s+/i.test(text)) { $('niche').value=text.replace(/^niche\s+/i,''); $('notice').textContent='Niche entered. Review the text before continuing.'; }
+  else if (/^location\s+/i.test(text)) { $('location').value=text.replace(/^location\s+/i,''); $('notice').textContent='Location entered. Review the text before continuing.'; }
+  else $('notice').textContent='Heard: '+text+'. Use “niche …”, “location …”, or “Vision start”.';
+ };
+ r.onerror = e => { $('notice').textContent='Voice input failed: '+e.error+'. You can type your brief instead.'; };
+ r.onend = () => { recognition=null; $('voice').textContent='Voice input'; };
+ try { r.start(); } catch (e) { recognition=null; $('voice').textContent='Voice input'; $('notice').textContent='Could not start microphone: '+e.message; }
+};

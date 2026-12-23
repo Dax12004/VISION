@@ -1,0 +1,6 @@
+data/*.json
+!data/leads.json
+.env
+*.log
+browser/
+__pycache__/
