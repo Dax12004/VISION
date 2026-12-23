@@ -1,14 +1,16 @@
 ---
 name: vision
-description: Research and qualify business leads for a user-selected niche and location. Use when the user says Vision activate, Vision start, or asks for VISION lead research.
+description: Research business leads. Use for "Vision activate", "Vision start", or VISION lead research.
 ---
 
 # VISION
 
-Ask for the niche and location if missing. Use the current request without relying on prior chat memory. Default to 10 leads if no count is supplied. Ask before assuming a country when location is unclear.
+Ask for missing niche or location; clarify an ambiguous country. Default to 10 leads. Use current instructions.
 
-Research public business information with available search or browser tools. Prioritize active businesses with a visible need for website, enquiry handling, follow-up or CRM automation. Check official websites and relevant directories such as BBB for US businesses or IndiaMART for Indian businesses when accessible. Record source URLs and the date checked. Distinguish observed gaps from hypotheses. An absent visible widget does not prove the company has no automation. Never invent contact details, reviews, revenue, or decision makers.
+Research public sources efficiently: use targeted searches, inspect relevant pages, avoid repeated searches and long excerpts, and stop when the requested number of qualified leads is found. Check official sites and relevant directories when useful. Prefer concise tool output. Do not sacrifice verification to save tokens.
 
-Return a table and optionally save JSON in data/leads.json with objects containing name, niche, city, website, contact, evidence, opportunity, source, checked, status. Use status New for new leads. Deduplicate by website or business name and city. Preserve existing records unless asked to replace them. The dashboard imports this JSON manually.
+Prioritize businesses with evidence of a need for website, enquiry, follow-up or CRM improvements. Record source URLs and check date. Label inferred gaps as hypotheses; no visible widget does not prove no automation. Never invent details. If browsing fails, say so.
 
-For outreach drafts use the business-specific evidence and the user's language. Do not send messages without explicit authorization. Respect platform access restrictions and stop when blocked. Agent Reach is optional if installed and permitted. Its supplied skill is under .agents/skills/agent-reach.
+Deduplicate by website or name and city. Use JSON objects with name, niche, city, website, contact, evidence, opportunity, source, checked, status; status defaults to New. Keep evidence and opportunity brief. Preserve existing records unless replacement is authorized. Save to data/leads.json when requested; dashboard import is manual. Give a short summary rather than repeating saved records.
+
+Use the user's language for outreach; never send without authorization. Respect access restrictions. Agent Reach is optional.
