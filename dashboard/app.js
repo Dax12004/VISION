@@ -55,7 +55,7 @@ $('search').oninput=render;$('filter').onchange=render;
 function promptText() {
  const niche=$('niche').value.trim(), city=$('location').value.trim(), count=Number($('count').value);
  if(!niche||!city||!Number.isInteger(count)||count<1||count>100) { $('notice').textContent='Enter a niche, location and a count from 1 to 100.'; return ''; }
- return 'Activate the VISION skill if available. Research '+count+' public business leads for '+niche+' in '+city+'. Check official websites and relevant public directories. Identify evidence of opportunities for website, enquiry handling, follow-up or CRM automation. Treat unverified gaps as hypotheses. Return a JSON array with name, niche, city, website, contact, evidence, opportunity, source, checked (date), and status (New). Deduplicate by website or name and city. Cite source URLs. Do not invent information.';
+ return 'Find '+count+' '+niche+' leads in '+city+'. Use targeted public searches; verify, cite URLs, label assumptions and never invent. Return only a deduplicated JSON array: name, niche, city, website, contact, evidence, opportunity, source, checked (date), status (New). Keep fields brief. If browsing is unavailable, say so.';
 }
 function download(name,content,type) {const url=URL.createObjectURL(new Blob([content],{type}));const a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('copy').onclick=async()=>{const p=promptText();if(!p)return;try {await navigator.clipboard.writeText(p);$('notice').textContent='Research prompt copied.';}catch(_){download('vision-prompt.txt',p,'text/plain');$('notice').textContent='Clipboard unavailable. Prompt saved as a text file.';}};
