@@ -38,3 +38,5 @@ For each business, summarize potential operational gaps in `possibleGaps`, disti
 ## Outreach drafts
 
 Prepare a personalized draft in `outreachMessage` for each business lead using its verified details and a relevant possible improvement. For Gujarat, use Gujarati script; for South Indian states use English; for other Indian states use Hindi. If the location or language is unclear, ask rather than assume. The user's explicit language preference overrides these defaults. Keep allegations tentative and do not invent facts. Show the draft for the user's review; never send messages without explicit authorization. The dashboard saves the draft only on manual entry or import, not automatically from chat.
+
+For every outreachMessage, provide a concise accurate English summary in outreachEnglishSummary. Do not add claims absent from the message.
