@@ -11,7 +11,7 @@ A portable lead research workspace for Windows 11 and other systems with a brows
 
 ## Dashboard views
 
-Use Business Leads, Candidates, or Job Search to maintain separate lists in your browser. Business leads ask for a country and category when added. Filter by country, category and added-date range; dates and times are displayed in India Standard Time. Existing records without a country or added date remain unassigned until edited; no historical date is invented. Imports without an added time receive the current import time. Export each view as a backup; browser data does not sync between devices. Adding research results requires an import or manual entry.
+Use Business Leads, Candidates, or Job Search to maintain separate lists in your browser. VISION asks for confirmation before adding each item, including imports, and asks for the category for every imported business lead. The add form also asks for a country and category. Filter by country, category and added-date range; dates and times are displayed in India Standard Time. Existing records without a country or added date remain unassigned until edited; no historical date is invented. Imports without an added time receive the current import time. Export each view as a backup; browser data does not sync between devices. Adding research results requires an import or manual entry.
 
 ## Use in Codex desktop
 
