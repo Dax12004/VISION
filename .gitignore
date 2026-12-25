@@ -4,3 +4,10 @@ data/*.json
 *.log
 browser/
 __pycache__/
+
+# Local cloud build and credentials
+node_modules/
+dist/
+.env.*
+!.env.example
+.vercel/
