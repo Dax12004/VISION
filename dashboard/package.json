@@ -1,0 +1,20 @@
+{
+  "name": "vision-dashboard",
+  "version": "1.0.0",
+  "description": "VISION authenticated dashboard build",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node ../tests/dashboard.test.cjs && node ../tests/cloud-dashboard.test.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  }
+}

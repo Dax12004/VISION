@@ -41,3 +41,7 @@ This package does not include Codex, Agent Reach executables, browser profiles, 
 ## Checks
 
 With Node.js installed, run `node tests/dashboard.test.cjs` from the VISION folder for the included JavaScript unit checks. The package has been syntax checked and these tests passed. Windows launcher execution, live Codex research and microphone recognition require testing on your machine.
+
+## Optional cloud dashboard
+
+The original Windows/local dashboard still works without packages and keeps its existing browser storage. For authenticated, cross-device storage, use the hosted build in `dashboard/`. Follow [Cloud setup](docs/CLOUD_SETUP.md) to configure Supabase, provision an approved account, and deploy on an appropriate Vercel plan. The cloud workspace does not automatically import existing local data or automatically save research results from chat; export and import each view after sign-in.
