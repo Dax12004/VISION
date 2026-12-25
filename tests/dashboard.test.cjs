@@ -10,7 +10,7 @@ class Element {
 }
 const nodes=new Map(), storage=new Map();
 const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
-const context={document:{getElementById:get,createElement:t=>new Element(t)},window:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URL,Blob,setTimeout:()=>{},console,confirm:()=>true};
+const context={document:{getElementById:get,createElement:t=>new Element(t)},window:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URL,Blob,setTimeout:()=>{},console,confirm:()=>true,prompt:()=> 'Manufacturer'};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dashboard/app.js'),'utf8'),context);
 (async()=>{
@@ -24,6 +24,7 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dashboar
  const target={files:[{name:'test.json',text:async()=>raw}],value:'test.json'};
  await get('import').onchange({target});
  assert.equal(run('leads.length'),1);
+ assert.equal(run('leads[0].category'),'Manufacturer');
  assert.equal(JSON.parse(storage.get('vision-leads-v1'))[0].name,'A');
  assert.equal(target.value,'');
  assert.equal(run("cell('=1+1')"), String.fromCharCode(34,39)+ '=1+1'+String.fromCharCode(34));
