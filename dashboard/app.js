@@ -2,27 +2,89 @@
 const $ = id => document.getElementById(id);
 const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status','country','category','addedAt','budget','currentTools','phone','email','googleRating','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles','directoryListings','possibleGaps','outreachMessage','outreachEnglishSummary'];
 const statuses = ['New','Reviewed','Contacted','Qualified','Closed'];
+const demoMode=location.pathname.endsWith('/lead-demo.html');
 const keys = {business:'vision-leads-v1',candidates:'vision-candidates-v1',jobs:'vision-jobs-v1'};
 const hosted = document.documentElement?.dataset?.cloud === 'true';
 const cloud = hosted ? window.visionCloud : null;
 const viewNames = {business:'Business Leads',candidates:'Candidates',jobs:'Job Search'};
 let cloudUser = null, cloudEpoch = 0, cloudBusy = false, cloudReady = false;
 let view='business';
+if(demoMode) for(const kind in keys)keys[kind]='demo-only-'+kind;
 let key=keys[view];
 function istDate(value) { if(!value || !Number.isFinite(Date.parse(value))) return ''; const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).map(p=>[p.type,p.value])); return parts.year+'-'+parts.month+'-'+parts.day; }
 function istTime(value) { if(!istDate(value)) return 'Added date unknown'; return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}).format(new Date(value))+' IST'; }
+const demoLists={};
 let leads = [], editing = -1;
-if (!hosted) try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) leads = saved.map(normalize); } catch (_) {}
+const samples = [
+ {name:'Cedar Peak Roofing (Demo)',email:'alex@example.com',phone:'+1 214-555-0142',city:'Dallas',country:'USA',category:'Roofing',status:'New',opportunity:'Automate estimate reminders.'},
+ {name:'Bluebird Air (Demo)',email:'maya@example.org',phone:'+1 512-555-0167',city:'Austin',country:'USA',category:'HVAC',status:'Contacted',opportunity:'Schedule service follow-ups.'}
+];
+samples.forEach((l,i)=>{
+ const url=i?'https://bluebird.example':'https://cedar.example';
+ Object.assign(l,{website:url,contact:i?'Maya Ellis':'Alex Reed',niche:i?'AC maintenance':'Roof replacement',checked:'2026-12-25',addedAt:'2026-12-25T10:00:00Z',budget:i?'$900':'$1,200',currentTools:i?'Google Calendar':'Excel',googleRating:i?'4.3 / 5':'4.6 / 5',directoryListings:'BBB | '+url+'/bbb',evidence:i?'Sample booking form lists phone only.':'Sample quotes are tracked in a spreadsheet.',possibleGaps:i?'Missed service reminders':'Manual follow-up may delay quotes',outreachMessage:i?'Hi Maya, would automatic reminders help your team manage AC service visits?':'Hi Alex, could I show you how to follow up on roofing quotes automatically?',outreachEnglishSummary:i?'Offer service reminders.':'Offer quote follow-up automation.'});
+ for(const key of ['source','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles']) l[key]=url+'/'+key;
+});
+function readPreview(viewName){
+ const fallback=viewName==='business'?samples:[];
+ try{
+  const saved=JSON.parse(localStorage.getItem(keys[viewName])??'null');
+  if(Array.isArray(saved))return saved.map(normalize);
+ }catch(_){}
+ return fallback.map(normalize);
+}
+if(!hosted) leads=demoMode?samples.map(normalize):readPreview(view);
 function normalize(item) {
  const out = {};
  for (const f of fields) out[f] = String(item?.[f] ?? '').trim();
  if (!statuses.includes(out.status)) out.status = 'New';
  return out;
 }
-function save() { if(hosted) throw Error('Local storage is disabled in cloud mode.'); try { localStorage.setItem(key,JSON.stringify(leads)); } catch (_) { $('notice').textContent = 'Browser storage unavailable. Export a backup to keep your changes.'; } }
+function save() { if(demoMode)return; if(hosted) throw Error('Local storage is disabled in cloud mode.'); try { localStorage.setItem(key,JSON.stringify(leads)); } catch (_) { $('notice').textContent = 'Browser storage unavailable. Export a backup to keep your changes.'; } }
 function element(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
 function safeUrl(s) { try { const u = new URL(s); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
+const groups={
+ 'Business':{name:'Company name',niche:'Business niche',category:'Business category',city:'Location',country:'Country',website:'Website',status:'Lead status',addedAt:'Added (IST)'},
+ 'Contact':{contact:'Contact person',phone:'Phone number',email:'Email address'},
+ 'Research':{evidence:'Research evidence',source:'Source links',checked:'Verification date',budget:'Budget',currentTools:'Software and tools',possibleGaps:'Weaknesses and gaps',opportunity:'Improvement opportunities'},
+ 'Online presence':{googleRating:'Google rating',googleProfile:'Google Business profile',instagram:'Instagram',facebook:'Facebook',reddit:'Reddit',xProfile:'X (Twitter)',threads:'Threads',otherProfiles:'Other profiles',directoryListings:'Directory listings'},
+ 'Outreach':{outreachMessage:'Personalized message',outreachEnglishSummary:'English summary'}
+};
+function showLead(lead){
+ const panel=$('profile'),body=$('profileBody');
+ $('profileTitle').textContent=lead.name || 'Business lead';
+ body.replaceChildren();
+ if(lead.name.endsWith('(Demo)'))body.append(element('p','Sample data · Links are placeholders'));
+ for(const [title,items] of Object.entries(groups)){
+  const list=element('dl');
+  body.append(element('h3',title),list);
+  for(const [key,label] of Object.entries(items)){
+   const value=element('dd'),raw=lead[key];
+   list.append(element('dt',label),value);
+   if(!raw){value.textContent='Not provided';value.className='missing';continue;}
+   if(key==='addedAt'){value.textContent=istTime(raw);continue;}
+   for(const part of raw.split(/(https?:\/\/[^\s|,]+)/gi)){
+    if(/^https?:/i.test(part)&&safeUrl(part)){
+     const link=element('a',part);link.href=part;link.target='_blank';link.rel='noopener noreferrer';value.append(link);
+    }else value.append(part);
+   }
+  }
+ }
+ panel.showModal();panel.scrollTop=0;
+}
 function render() {
+ const business=view==='business';
+ for(const [kind,id] of Object.entries({business:'businessView',jobs:'jobView',candidates:'candidateView'})){
+  const button=$(id);
+  button.classList.toggle('secondary',kind!==view);
+  button.setAttribute('aria-pressed',String(kind===view));
+ }
+ $('leadHint').hidden=!business;
+ $('add').textContent=business?'Add lead':view==='jobs'?'Add job':'Add candidate';
+ $('search').placeholder=view==='jobs'?'Search saved jobs by title, city or niche':'Company, city or niche';
+ const heads=document.querySelectorAll('.table th');
+ heads[0].textContent=business?'Business':view==='jobs'?'Job title':'Candidate';
+ heads[1].textContent=business?'Category / location':'Category / location / added (IST)';
+ heads[2].textContent=business?'Contact':'Evidence / opportunity';
  $('rows').replaceChildren(); $('stats').replaceChildren();
  for (const s of ['All',...statuses]) {
   const n = s === 'All' ? leads.length : leads.filter(l=>l.status===s).length;
@@ -35,19 +97,29 @@ function render() {
   const date=istDate(l.addedAt); if(country && l.country!==country || category && !l.category.toLowerCase().includes(category) || (from && (!date || date<from)) || (to && (!date || date>to))) return;
   if (filter && l.status!==filter || ![l.name,l.niche,l.city].join(' ').toLowerCase().includes(q)) return;
   const tr=element('tr'), a=element('td'), b=element('td'), c=element('td'), d=element('td'), e=element('td');
+  if(business){
+   const open=element('button',l.name||'View lead');
+   open.className='openLead';open.onclick=()=>showLead(l);
+   a.append(open,element('small','View all 29 details'));
+   b.append(element('strong',l.category||l.niche),element('p',[l.city,l.country].filter(Boolean).join(', ')));
+   c.append(element('p',l.email),element('p',l.phone));
+   tr.className='lead';
+   tr.onclick=event=>{if(!event.target.closest('button,select,a,input,label,option'))showLead(l);};
+  }else{
   a.append(element('strong',l.name));
   for (const f of ['website','source','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
   for(const line of l.directoryListings.split('\n')) { const parts=line.split('|'); const url=safeUrl((parts[1]||'').trim()); if(url){const link=element('a',parts[0].trim()||'Directory');link.href=url;link.target='_blank';link.rel='noopener noreferrer';a.append(element('br'),link);} }
   if(l.contact) a.append(element('p',l.contact)); if(l.phone) a.append(element('p','Phone: '+l.phone)); if(l.email) a.append(element('p','Email: '+l.email)); if(l.googleRating) a.append(element('p','Google rating: '+l.googleRating));
   b.textContent=[l.category,l.niche,l.city,l.country,istTime(l.addedAt)].filter(Boolean).join(' / ');
   if(l.outreachMessage)c.append(element('p','Outreach message: '+l.outreachMessage)); if(l.outreachEnglishSummary)c.append(element('p','English summary: '+l.outreachEnglishSummary)); if(l.possibleGaps)c.append(element('p','Possible gaps (verify): '+l.possibleGaps)); c.append(element('p',l.evidence),element('p',l.opportunity)); if(l.budget)c.append(element('p','Budget: '+l.budget)); if(l.currentTools)c.append(element('p','Current tools: '+l.currentTools)); if(l.checked) c.append(element('small',l.checked));
+  }
   const select=element('select'); statuses.forEach(s=>{const o=element('option',s);o.selected=s===l.status;select.append(o);});
   select.onchange=async()=>{const next={...l,status:select.value};if(hosted){const ok=await cloudOperation(async epoch=>{const row=await cloud.update(view,l._id,l._revision,payload(next),identity(next)); if(epoch===cloudEpoch){leads[i]=cloudRecord(row);render();}});if(!ok)render();}else{l.status=select.value;save();render();}};d.append(select);
   const edit=element('button','Edit');edit.className='secondary';edit.onclick=()=>openEditor(i);
   const del=element('button','Delete');del.className='secondary';del.onclick=async()=>{if(!confirm('Delete this lead?'))return;if(hosted){await cloudOperation(async epoch=>{await cloud.remove(view,l._id,l._revision);if(epoch===cloudEpoch){leads.splice(i,1);render();}});}else{leads.splice(i,1);save();render();}};
   e.append(edit,del);tr.append(a,b,c,d,e);$('rows').append(tr);
  });
- if (!$('rows').children.length) {const tr=element('tr'),td=element('td','No matching leads. Import a file or add a lead.');td.colSpan=5;tr.append(td);$('rows').append(tr);}
+ if (!$('rows').children.length) {const tr=element('tr'),td=element('td',view==='jobs'?'No matching jobs. Import a file or add a job.':'No matching leads. Import a file or add a lead.');td.colSpan=5;tr.append(td);$('rows').append(tr);}
 }
 function openEditor(i) {
  if(hosted && (!cloudReady || cloudBusy))return; editing=i;$('editorNotice').textContent=''; const l=leads[i] || normalize({niche:$('niche').value,city:$('location').value});
@@ -95,7 +167,8 @@ function showView(next,items){
 function switchView(next){
  if(!Object.hasOwn(keys,next))return;
  if(hosted)return cloudOperation(async epoch=>{const rows=await cloud.list(next);if(epoch===cloudEpoch)showView(next,rows.map(cloudRecord));});
- let items=[];try{const saved=JSON.parse(localStorage.getItem(keys[next])||'[]');items=Array.isArray(saved)?saved.map(normalize):[];}catch(_){}showView(next,items);
+ if(demoMode){demoLists[view]=leads;showView(next,demoLists[next]||[]);return;}
+ showView(next,readPreview(next));
 }
 $('businessView').onclick=()=>switchView('business');$('candidateView').onclick=()=>switchView('candidates');$('jobView').onclick=()=>switchView('jobs');
 function promptText() {
@@ -232,7 +305,10 @@ function initializeCloud(){
   if(event==='INITIAL_SESSION'||event==='SIGNED_IN')setTimeout(()=>acceptCloudSession(session),0);
  });
 }
-if(hosted)initializeCloud();else render();
+if(hosted)initializeCloud();else {
+ render();
+ if(demoMode)showLead(leads[0]);
+}
 // Voice recognition is started only by an explicit click.
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
@@ -253,3 +329,5 @@ $('voice').onclick = () => {
  r.onend = () => { recognition=null; $('voice').textContent='Voice input'; };
  try { r.start(); } catch (e) { recognition=null; $('voice').textContent='Voice input'; $('notice').textContent='Could not start microphone: '+e.message; }
 };
+
+$('sidebarToggle').onclick=()=>{const collapsed=document.body.classList.toggle('sidebar-collapsed');$('sidebarToggle').setAttribute('aria-expanded',String(!collapsed));$('sidebarToggle').setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');};
