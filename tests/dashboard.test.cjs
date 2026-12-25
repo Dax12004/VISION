@@ -35,6 +35,7 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dashboar
  assert.equal(run("normalize({name:'A',directoryListings:'Justdial | https://example.com'}).directoryListings"),'Justdial | https://example.com');
  assert.equal(run("normalize({name:'A',possibleGaps:'Follow-up'}).possibleGaps"),'Follow-up');
  assert.equal(run("normalize({name:'A',outreachMessage:'Hello'}).outreachMessage"),'Hello');
+ assert.equal(run("normalize({name:'A',outreachEnglishSummary:'Offer follow-up help'}).outreachEnglishSummary"),'Offer follow-up help');
  run("switchView('candidates')");
  assert.equal(run('leads.length'),0);
  run("switchView('business')");
