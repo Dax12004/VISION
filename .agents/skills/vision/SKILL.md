@@ -28,3 +28,15 @@ Use the user's must-haves for niche, location, size, target market and other cri
 Score the five pillars (Need, Budget, Authority, Urgency, Buying Intent) independently: 0=no positive evidence, 10=credible indirect evidence, 20=direct verified evidence. Sum to 100; unknown earns 0 but is labeled unknown, not disproven. Rank descending: 80–100 high priority, 60–79 medium, below 60 low. Mandatory failures are rejected; missing must-haves remain pending regardless of score. Score is evidence strength, not conversion probability. Include pillar scores and total in evidence; cite supporting URLs in the concise report.
 
 Use the user's language for outreach; never send without authorization. Respect access restrictions. Agent Reach is optional.
+
+## Business online presence
+
+For each business, look for relevant public profiles and directories beyond fixed examples, adapting searches to country, city and industry. Examples include IndiaMART and Justdial for India, and BBB and Hotfrog for the United States, plus any other relevant platforms discovered. Match the business identity and location before associating a listing. Record each verified platform name and URL in directoryListings, one per line using `Platform | https://listing-url`. Record accessible website and social profile links in their respective fields; leave unknowns blank. Report sources checked or inaccessible, never claim a search found every listing, and do not infer registration, absence, or account ownership without evidence. Before saving each lead, ask the user to confirm it and choose its category. The browser dashboard requires manual import or entry; it does not automatically sync chat results.
+
+For each business, summarize potential operational gaps in `possibleGaps`, distinguish sourced complaints from unverified hypotheses, cite evidence and suggest a relevant solution in `opportunity`. Do not assume a business lacks automation merely because it is not visible.
+
+## Outreach drafts
+
+Prepare a personalized draft in `outreachMessage` for each business lead using its verified details and a relevant possible improvement. For Gujarat, use Gujarati script; for South Indian states use English; for other Indian states use Hindi. If the location or language is unclear, ask rather than assume. The user's explicit language preference overrides these defaults. Keep allegations tentative and do not invent facts. Show the draft for the user's review; never send messages without explicit authorization. The dashboard saves the draft only on manual entry or import, not automatically from chat.
+
+For every outreachMessage, provide a concise accurate English summary in outreachEnglishSummary. Do not add claims absent from the message.

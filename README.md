@@ -9,6 +9,10 @@ A portable lead research workspace for Windows 11 and other systems with a brows
 3. For Codex research, install and sign in to Codex CLI as described in `docs/SETUP.md`, then double-click `START-VISION.cmd` and select 2. Enter the niche, location and lead count.
 4. After research, import `data/leads.json` in the dashboard. You can also import CSV or add leads manually. The dashboard stores its working copy in your browser. Export JSON to back it up.
 
+## Dashboard views
+
+Use Business Leads, Candidates, or Job Search to maintain separate lists in your browser. VISION asks for confirmation before adding each item, including imports, and asks for the category for every imported business lead. The add form also asks for a country and category. Filter by country, category and added-date range; dates and times are displayed in India Standard Time. Existing records without a country or added date remain unassigned until edited; no historical date is invented. Imports without an added time receive the current import time. Export each view as a backup; browser data does not sync between devices. Adding research results requires an import or manual entry.
+
 ## Use in Codex desktop
 
 Open this extracted VISION folder as the project. Ask: “Vision activate. Research 10 roofing businesses in Dallas, Texas, USA. Save results to data/leads.json with sources.” If the client does not discover project skills, explicitly ask it to read `.agents/skills/vision/SKILL.md` and follow it. Access to web research depends on the client and its permissions.
