@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status','country','category','addedAt','budget','currentTools'];
+const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status','country','category','addedAt','budget','currentTools','phone','email','googleRating','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles'];
 const statuses = ['New','Reviewed','Contacted','Qualified','Closed'];
 const keys = {business:'vision-leads-v1',candidates:'vision-candidates-v1',jobs:'vision-jobs-v1'};
 let view='business';
@@ -32,8 +32,8 @@ function render() {
   if (filter && l.status!==filter || ![l.name,l.niche,l.city].join(' ').toLowerCase().includes(q)) return;
   const tr=element('tr'), a=element('td'), b=element('td'), c=element('td'), d=element('td'), e=element('td');
   a.append(element('strong',l.name));
-  for (const f of ['website','source']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
-  if(l.contact) a.append(element('p',l.contact));
+  for (const f of ['website','source','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
+  if(l.contact) a.append(element('p',l.contact)); if(l.phone) a.append(element('p','Phone: '+l.phone)); if(l.email) a.append(element('p','Email: '+l.email)); if(l.googleRating) a.append(element('p','Google rating: '+l.googleRating));
   b.textContent=[l.category,l.niche,l.city,l.country,istTime(l.addedAt)].filter(Boolean).join(' / ');
   c.append(element('p',l.evidence),element('p',l.opportunity)); if(l.budget)c.append(element('p','Budget: '+l.budget)); if(l.currentTools)c.append(element('p','Current tools: '+l.currentTools)); if(l.checked) c.append(element('small',l.checked));
   const select=element('select'); statuses.forEach(s=>{const o=element('option',s);o.selected=s===l.status;select.append(o);});
