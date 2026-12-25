@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VISION | Lead Workspace</title>
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<header><div class="mark">V</div><div><h1>VISION</h1><p>Business lead workspace</p></div></header>
+<main id="authPanel" hidden>
+<section class="auth-card"><h2>Sign in to VISION</h2>
+<p>Use your approved email and password to access your workspace.</p>
+<form id="loginForm" class="auth-form">
+<label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
+<label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+<button id="loginButton" type="submit">Sign in</button>
+</form>
+<p id="loginStatus" role="status" aria-live="polite">Checking your session…</p>
+</section>
+</main>
+<main id="cloudBar" hidden><section class="cloud-bar">
+<div><strong id="accountEmail"></strong><p id="syncStatus" role="status" aria-live="polite"></p></div>
+<div class="toolbar"><button type="button" id="refreshCloud" class="secondary">Refresh data</button><button type="button" id="logout" class="secondary">Sign out</button></div>
+</section></main>
+<main id="workspace">
+<nav class="toolbar" aria-label="Workspace views"><button id="businessView" type="button">Business Leads</button><button id="candidateView" class="secondary" type="button">Candidates</button><button id="jobView" class="secondary" type="button">Job Search</button></nav>
+<section id="research"><details><summary>Research brief</summary>
+<div class="fields">
+<label>Niche<input id="niche" placeholder="Roofing, HVAC, manufacturing"></label>
+<label>City, state, country<input id="location" placeholder="Dallas, TX, USA"></label>
+<label>Number of leads<input id="count" type="number" min="1" max="100" value="10"></label>
+</div>
+<button id="voice" class="secondary" type="button">Voice input</button><button id="copy">Copy research prompt</button><button id="downloadPrompt" class="secondary">Save prompt</button>
+<p id="notice" role="status">Use the prompt in Codex or another research assistant. Import the resulting JSON or CSV below.</p>
+</details></section>
+<section class="leads"><div class="page-heading"><div><h2 id="pipelineTitle">Business Leads</h2><p id="leadHint">Sample leads · <a href="index.html">Return to workspace</a></p></div></div>
+<div class="toolbar"><label class="file">Import JSON / CSV<input id="import" type="file" accept=".json,.csv"></label><button id="json" class="secondary">Export JSON</button><button id="csv" class="secondary">Export CSV</button><button id="add" class="secondary">Add lead</button></div>
+<details class="filters"><summary>More filters</summary><div class="stats" id="stats"></div>
+<div class="fields"><label>Country<select id="countryFilter"><option value="">All countries / unassigned</option><option>India</option><option>USA</option></select></label><label>Category<input id="categoryFilter" placeholder="Manufacturer, retailer..."></label><label>Added from (IST)<input type="date" id="dateFrom"></label><label>Added to (IST)<input type="date" id="dateTo"></label><label>Sort by added time<select id="dateSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div></details>
+<div class="fields search-fields"><label>Search<input id="search" placeholder="Company, city or niche"></label><label>Status<select id="filter"><option value="">All statuses</option><option>New</option><option>Reviewed</option><option>Contacted</option><option>Qualified</option><option>Closed</option></select></label></div>
+<div class="table"><table><thead><tr><th>Business</th><th>Category / location / added (IST)</th><th>Evidence / opportunity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<dialog id="profile" aria-labelledby="profileTitle"><form method="dialog"><h2 id="profileTitle"></h2><button>Close</button></form><div id="profileBody"></div></dialog>
+<dialog id="editor"><form id="form"><h2>Edit lead</h2><div id="editFields" class="fields"></div><p id="editorNotice" role="status" aria-live="polite"></p><div class="toolbar"><button type="submit">Save lead</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog>
+</main>
+<footer id="workspaceFooter">Demo only · Refresh to reset the samples.</footer>
+<!-- Cloud bundle injected by build.cjs -->
+<script src="app.js?v=5"></script>
+</body></html>
+
