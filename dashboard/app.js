@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status','country','category','addedAt','budget','currentTools','phone','email','googleRating','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles'];
+const fields = ['name','niche','city','website','contact','evidence','opportunity','source','checked','status','country','category','addedAt','budget','currentTools','phone','email','googleRating','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles','directoryListings'];
 const statuses = ['New','Reviewed','Contacted','Qualified','Closed'];
 const keys = {business:'vision-leads-v1',candidates:'vision-candidates-v1',jobs:'vision-jobs-v1'};
 let view='business';
@@ -33,6 +33,7 @@ function render() {
   const tr=element('tr'), a=element('td'), b=element('td'), c=element('td'), d=element('td'), e=element('td');
   a.append(element('strong',l.name));
   for (const f of ['website','source','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
+  for(const line of l.directoryListings.split('\n')) { const parts=line.split('|'); const url=safeUrl((parts[1]||'').trim()); if(url){const link=element('a',parts[0].trim()||'Directory');link.href=url;link.target='_blank';link.rel='noopener noreferrer';a.append(element('br'),link);} }
   if(l.contact) a.append(element('p',l.contact)); if(l.phone) a.append(element('p','Phone: '+l.phone)); if(l.email) a.append(element('p','Email: '+l.email)); if(l.googleRating) a.append(element('p','Google rating: '+l.googleRating));
   b.textContent=[l.category,l.niche,l.city,l.country,istTime(l.addedAt)].filter(Boolean).join(' / ');
   c.append(element('p',l.evidence),element('p',l.opportunity)); if(l.budget)c.append(element('p','Budget: '+l.budget)); if(l.currentTools)c.append(element('p','Current tools: '+l.currentTools)); if(l.checked) c.append(element('small',l.checked));
@@ -50,9 +51,10 @@ function openEditor(i) {
  for(const f of fields) {
   if(f==='addedAt') continue;
   const label=element('label',f[0].toUpperCase()+f.slice(1));
-  const input=element(['status','country'].includes(f)?'select':'input');input.name=f;input.value=l[f];
+  const input=element(f==='directoryListings'?'textarea':(['status','country'].includes(f)?'select':'input'));input.name=f;input.value=l[f];
   if(f==='status') {statuses.forEach(s=>{const o=element('option',s);o.selected=s===l[f];input.append(o);});}
   if(f==='country') {['','India','USA'].forEach(s=>{const o=element('option',s||'Choose country');o.value=s;o.selected=s===l.country;input.append(o);});}
+  if(f==='directoryListings') input.placeholder='One per line: Platform | https://listing-url';
   if(f==='category') input.placeholder='Manufacturer, retailer, wholesaler, or another category';
   if(f==='name' || (view==='business' && (f==='category' || f==='country'))) input.required=true;
   label.append(input);$('editFields').append(label);
