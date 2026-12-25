@@ -30,6 +30,8 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dashboar
  assert.equal(run("cell('=1+1')"), String.fromCharCode(34,39)+ '=1+1'+String.fromCharCode(34));
  assert.equal(run("istDate('2026-12-25T20:00:00Z')"),'2026-12-26');
  assert.equal(run("normalize({name:'Old'}).addedAt"),'');
+ assert.equal(run("normalize({name:'A',instagram:'https://instagram.com/a'}).instagram"),'https://instagram.com/a');
+ assert.equal(run("normalize({name:'Old',contact:'123'}).contact"),'123');
  run("switchView('candidates')");
  assert.equal(run('leads.length'),0);
  run("switchView('business')");
