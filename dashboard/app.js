@@ -59,7 +59,7 @@ function openEditor(i) {
  }
  $('editor').showModal();
 }
-$('form').onsubmit=e=>{e.preventDefault();const l=normalize(Object.fromEntries(new FormData(e.target)));l.addedAt=editing<0 ? new Date().toISOString() : leads[editing].addedAt;if(!l.name)return;if(editing<0)leads.push(l);else leads[editing]=l;save();render();$('editor').close();};
+$('form').onsubmit=e=>{e.preventDefault();const l=normalize(Object.fromEntries(new FormData(e.target)));l.addedAt=editing<0 ? new Date().toISOString() : leads[editing].addedAt;if(!l.name)return;if(editing<0 && !confirm('Add '+l.name+' to '+({business:'Business Leads',candidates:'Candidates',jobs:'Job Search'}[view])+'?'))return;if(editing<0)leads.push(l);else leads[editing]=l;save();render();$('editor').close();};
 $('cancel').onclick=()=>$('editor').close();$('add').onclick=()=>openEditor(-1);
 $('search').oninput=render;$('filter').onchange=render;['countryFilter','categoryFilter','dateFrom','dateTo','dateSort'].forEach(id=>$(id).onchange=render);
 function switchView(next){view=next;key=keys[view]; try{const saved=JSON.parse(localStorage.getItem(key)||'[]');leads=Array.isArray(saved)?saved.map(normalize):[];}catch(_){leads=[];} $('pipelineTitle').textContent={business:'Business Leads',candidates:'Candidates',jobs:'Job Search'}[view]; $('research').hidden=view!=='business'; $('countryFilter').value='';$('categoryFilter').value='';$('dateFrom').value='';$('dateTo').value='';$('search').value='';$('filter').value=''; render();}
@@ -83,7 +83,7 @@ $('import').onchange=async e=>{
  try {const s=(await f.text()).replace(/^\uFEFF/,'');const raw=f.name.toLowerCase().endsWith('.csv')?csvParse(s):JSON.parse(s);
  if(!Array.isArray(raw))throw Error('Expected an array of leads');
  const seen=new Set(leads.map(identity));let added=0;
- for(const item of raw){if(!item||typeof item!=='object')continue;const l=normalize(item),id=identity(l);if(!l.addedAt)l.addedAt=new Date().toISOString();if(l.name&&!seen.has(id)){leads.push(l);seen.add(id);added++;}}
+ for(const item of raw){if(!item||typeof item!=='object')continue;const l=normalize(item),id=identity(l);if(!l.name||seen.has(id))continue; if(!confirm('Add '+l.name+' to '+({business:'Business Leads',candidates:'Candidates',jobs:'Job Search'}[view])+'?'))continue; if(view==='business'){const category=prompt('Choose a category for '+l.name+' (for example, manufacturer, retailer, or wholesaler):',l.category); if(category===null || !category.trim())continue; l.category=category.trim();} if(!l.addedAt)l.addedAt=new Date().toISOString();leads.push(l);seen.add(id);added++;}
  save();render();$('notice').textContent='Imported '+added+' new leads. Duplicate entries were skipped.';
  }catch(err){$('notice').textContent='Import failed: '+err.message;}finally{e.target.value='';}
 };
