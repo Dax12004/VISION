@@ -2,49 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
 <title>VISION | Lead Workspace</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<header><button id="sidebarToggle" class="menu-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">☰</button><div class="mark">V</div><div><h1>VISION</h1><p>Business lead workspace</p></div></header>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<header class="app-header">
+ <a class="brand" href="index.html" aria-label="VISION home"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><span>VISION</span></a>
+ <button id="sidebarToggle" class="icon-button menu-toggle" type="button" aria-label="Collapse navigation" aria-expanded="true" aria-controls="sidebar">☰</button>
+ <nav id="sidebar" class="pill-nav" aria-label="Workspace views">
+  <button id="overviewView" type="button" aria-current="page">Overview</button>
+  <button id="businessView" type="button" class="secondary">Business Leads Pipeline</button>
+  <button id="candidateView" type="button" class="secondary">Candidates</button>
+  <button id="jobView" type="button" class="secondary">Job Search</button>
+  <button id="researchView" type="button" class="secondary">Research Brief</button>
+ </nav>
+ <div class="header-utilities"><button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark theme" title="Toggle theme">◐</button><button id="settingsButton" class="icon-button" type="button" aria-label="Workspace settings" title="Workspace settings">⚙</button><span class="workspace-badge"><span class="avatar">V</span><span>My workspace<small id="workspaceMode">Local workspace</small></span></span></div>
+</header>
 <main id="authPanel" hidden>
-<section class="auth-card"><h2>Sign in to VISION</h2>
-<p>Use your approved email and password to access your workspace.</p>
-<form id="loginForm" class="auth-form">
-<label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
-<label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
-<button id="loginButton" type="submit">Sign in</button>
-</form>
-<p id="loginStatus" role="status" aria-live="polite">Checking your session…</p>
-</section>
+ <div class="auth-shell">
+  <div class="auth-brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><h1>Sign in to VISION</h1><p>Enter your credentials to access your leads, candidates, and research workspace.</p></div>
+  <section class="auth-card">
+   <form id="loginForm" class="auth-form">
+    <label for="loginEmail">Email address<input id="loginEmail" type="email" placeholder="name@company.com" autocomplete="username" required></label>
+    <label for="loginPassword">Password<span class="password-field"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button id="togglePassword" type="button" class="icon-button" aria-label="Show password" aria-pressed="false">◉</button></span></label>
+    <div class="auth-help"><span>Approved accounts only</span><button type="button" id="passwordHelp" class="text-button">Forgot Password?</button></div>
+    <p id="loginStatus" role="status" aria-live="polite">Checking your session…</p>
+    <button id="loginButton" type="submit">Sign In</button>
+   </form>
+  </section>
+  <p class="auth-footer">VISION Workspace · Encrypted Session</p>
+ </div>
 </main>
 <main id="cloudBar" hidden><section class="cloud-bar">
-<div><strong id="accountEmail"></strong><p id="syncStatus" role="status" aria-live="polite"></p></div>
-<div class="toolbar"><button type="button" id="refreshCloud" class="secondary">Refresh data</button><button type="button" id="logout" class="secondary">Sign out</button></div>
+ <div><strong id="accountEmail"></strong><p id="syncStatus" role="status" aria-live="polite"></p></div>
+ <div class="toolbar"><button type="button" id="refreshCloud" class="secondary">↻ Refresh data</button><button type="button" id="logout" class="secondary">Sign out</button></div>
 </section></main>
 <main id="workspace">
-<nav id="sidebar" class="toolbar" aria-label="Workspace views"><button id="businessView" type="button">Business Leads</button><button id="candidateView" class="secondary" type="button">Candidates</button><button id="jobView" class="secondary" type="button">Job Search</button></nav>
-<section id="research"><details><summary>Research brief</summary>
-<div class="fields">
-<label>Niche<input id="niche" placeholder="Roofing, HVAC, manufacturing"></label>
-<label>City, state, country<input id="location" placeholder="Dallas, TX, USA"></label>
-<label>Number of leads<input id="count" type="number" min="1" max="100" value="10"></label>
-</div>
-<button id="voice" class="secondary" type="button">Voice input</button><button id="copy">Copy research prompt</button><button id="downloadPrompt" class="secondary">Save prompt</button>
-<p id="notice" role="status">Use the prompt in Codex or another research assistant. Import the resulting JSON or CSV below.</p>
-</details></section>
-<section class="leads"><div class="page-heading"><div><h2 id="pipelineTitle">Business Leads</h2><p id="leadHint"><a href="lead-demo.html">Preview two sample leads</a></p></div></div>
-<div class="toolbar"><label class="file">Import JSON / CSV<input id="import" type="file" accept=".json,.csv"></label><button id="json" class="secondary">Export JSON</button><button id="csv" class="secondary">Export CSV</button><button id="add" class="secondary">Add lead</button></div>
-<details class="filters"><summary>More filters</summary><div class="stats" id="stats"></div>
-<div class="fields"><label>Country<select id="countryFilter"><option value="">All countries / unassigned</option><option>India</option><option>USA</option></select></label><label>Category<input id="categoryFilter" placeholder="Manufacturer, retailer..."></label><label>Added from (IST)<input type="date" id="dateFrom"></label><label>Added to (IST)<input type="date" id="dateTo"></label><label>Sort by added time<select id="dateSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div></details>
-<div class="fields search-fields"><label>Search<input id="search" placeholder="Company, city or niche"></label><label>Status<select id="filter"><option value="">All statuses</option><option>New</option><option>Reviewed</option><option>Contacted</option><option>Qualified</option><option>Closed</option></select></label></div>
-<div class="table"><table><thead><tr><th>Business</th><th>Category / location / added (IST)</th><th>Evidence / opportunity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-<dialog id="profile" aria-labelledby="profileTitle"><form method="dialog"><h2 id="profileTitle"></h2><button>Close</button></form><div id="profileBody"></div></dialog>
-<dialog id="editor"><form id="form"><h2>Edit lead</h2><div id="editFields" class="fields"></div><p id="editorNotice" role="status" aria-live="polite"></p><div class="toolbar"><button type="submit">Save lead</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog>
+ <div class="page-heading">
+  <div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Your current pipeline summary and outreach activity · Asia/Kolkata (IST)</p></div>
+  <div class="toolbar main-actions">
+   <label class="file"><span aria-hidden="true">↥</span> Import<input id="import" type="file" accept=".json,.csv" aria-label="Import JSON or CSV"></label>
+   <details class="export-menu"><summary>↧ Export</summary><div class="export-options"><button id="json" class="secondary" type="button">Export JSON</button><button id="csv" class="secondary" type="button">Export CSV</button></div></details>
+   <button id="add" type="button">Add lead</button>
+  </div>
+ </div>
+ <div id="overviewPanel">
+  <section class="metrics" aria-label="Pipeline metrics">
+   <article class="metric featured"><div><span>Total Business Leads</span><span class="metric-icon">▦</span></div><strong id="totalMetric">0</strong><small>All saved business leads</small></article>
+   <article class="metric"><div><span>Qualified Leads</span><span class="metric-icon dark-icon">✓</span></div><strong id="qualifiedMetric">0</strong><small id="qualifiedNote">0% of saved leads</small></article>
+   <article class="metric"><div><span>Outreach Active</span><span class="metric-icon purple-icon">↗</span></div><strong id="outreachMetric">0</strong><small>Leads marked Contacted</small></article>
+   <article class="metric"><div><span>Closed Rate</span><span class="metric-icon green-icon">⌁</span></div><strong id="conversionMetric">0%</strong><small>Closed leads / total leads</small></article>
+  </section>
+  <div class="analytics-grid">
+   <section class="card velocity">
+    <div class="card-heading"><div><h2>Pipeline &amp; Lead Velocity</h2><p>Captured leads and their current qualification status</p></div><label class="sr-only" for="chartPeriod">Chart period</label><select id="chartPeriod"><option value="months">Last 8 months</option><option value="weeks">Last 8 weeks</option><option value="days">Last 14 days</option></select></div>
+    <div class="chart-legend"><span><i></i>Captured</span><span><i></i>Qualified</span></div>
+    <p id="chartSummary" class="chart-summary" aria-live="polite"></p>
+    <div id="velocityBars" class="velocity-bars" aria-label="Captured and qualified leads by period"></div>
+    <p class="chart-footnote">Based on recorded added dates · Undated records are excluded</p>
+   </section>
+   <section class="card health">
+    <div class="card-heading"><div><h2>Qualification Health</h2><p>Current pipeline readiness</p></div><span class="subtle-badge">Live</span></div>
+    <div class="gauge"><svg viewBox="0 0 220 120" role="img" aria-labelledby="gaugeTitle"><title id="gaugeTitle">Qualification rate</title><defs><mask id="qualificationMask"><path id="gaugeMask" d="M22 108 A88 88 0 0 1 198 108" pathLength="100" fill="none" stroke="white" stroke-width="26" stroke-dasharray="0 100"/></mask></defs><path class="gauge-track" d="M22 108 A88 88 0 0 1 198 108" pathLength="100"/><path id="gaugeFill" class="gauge-fill" mask="url(#qualificationMask)" d="M22 108 A88 88 0 0 1 198 108" pathLength="100"/></svg><div><strong id="healthRate">0%</strong><span>Qualified Rate</span></div></div>
+    <div class="health-tiles"><div><span>Reviewed</span><strong id="reviewedMetric">0</strong></div><div><span>Awaiting review</span><strong id="newMetric">0</strong></div></div>
+    <div id="regionBreakdown" class="region-breakdown"></div>
+   </section>
+  </div>
+ </div>
+ <section id="research" class="card research-card"><details id="researchDetails"><summary><span>✧ Research brief</span><span class="summary-hint">Create your next research prompt</span></summary>
+  <div class="fields">
+   <label>Niche<input id="niche" placeholder="Roofing, HVAC, manufacturing"></label>
+   <label>City, state, country<input id="location" placeholder="Dallas, TX, USA"></label>
+   <label>Number of leads<input id="count" type="number" min="1" max="100" value="10"></label>
+  </div>
+  <div class="toolbar"><button id="voice" class="secondary" type="button">Voice input</button><button id="copy" type="button">Copy research prompt</button><button id="downloadPrompt" class="secondary" type="button">Save prompt</button></div>
+ </details></section>
+ <p id="notice" class="workspace-notice" role="status" aria-live="polite">Use the research prompt in Codex or another research assistant. Import the resulting JSON or CSV.</p>
+ <section class="card leads" id="pipelinePanel" aria-labelledby="pipelineTitle">
+  <div class="card-heading"><div><h2 id="pipelineTitle">Business Leads</h2><p>Manage, qualify, and build your next opportunity.</p></div><span id="recordCount" class="subtle-badge">0 records</span></div>
+  <div class="pipeline-tools">
+   <div class="stats" id="stats" aria-label="Filter by status"></div>
+   <div class="search-fields"><label class="search-label"><span class="sr-only">Search records</span><input id="search" type="search" placeholder="Company, city or niche"></label><label><span class="sr-only">Status</span><select id="filter"><option value="">All statuses</option><option>New</option><option>Reviewed</option><option>Contacted</option><option>Qualified</option><option>Closed</option></select></label></div>
+  </div>
+  <details class="filters"><summary>More filters</summary><div class="fields"><label>Country<select id="countryFilter"><option value="">All countries / unassigned</option><option>India</option><option>USA</option></select></label><label>Category<input id="categoryFilter" placeholder="Manufacturer, retailer…"></label><label>Added from (IST)<input type="date" id="dateFrom"></label><label>Added to (IST)<input type="date" id="dateTo"></label><label>Sort by added time<select id="dateSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div><button type="button" id="clearFilters" class="text-button">Reset filters</button></details>
+  <div class="table" tabindex="0" role="region" aria-label="Saved records table"><table><thead><tr><th>Business</th><th>Category / location</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="table-footer"><span id="visibleCount" aria-live="polite"></span><p id="leadHint"><a href="lead-demo.html">Preview two sample leads ↗</a></p></div>
+ </section>
+ <dialog id="profile" aria-labelledby="profileTitle"><form method="dialog" class="dialog-heading"><div><span class="eyebrow">RECORD DETAILS · 29 FIELDS</span><h2 id="profileTitle"></h2></div><button class="secondary">Close</button></form><div id="profileBody"></div></dialog>
+ <dialog id="editor" aria-labelledby="editorTitle"><form id="form"><div class="dialog-heading"><div><span class="eyebrow">WORKSPACE RECORD</span><h2 id="editorTitle">Edit lead</h2></div><button type="button" id="cancel" class="secondary">Cancel</button></div><div id="editFields" class="fields"></div><p id="editorNotice" role="status" aria-live="polite"></p><div class="dialog-actions"><button type="submit">Save lead</button></div></form></dialog>
 </main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><form method="dialog" class="dialog-heading"><h2 id="settingsTitle">Workspace settings</h2><button class="secondary">Close</button></form><div class="settings-content"><label>Appearance<select id="themePreference"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label><label>Table density<select id="densityPreference"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><p id="storageDescription"></p><p>Export JSON to keep a complete backup of all 29 fields. Exports include the entire current view.</p></div></dialog>
+<dialog id="passwordDialog" aria-labelledby="passwordTitle"><form method="dialog" class="dialog-heading"><h2 id="passwordTitle">Password assistance</h2><button class="secondary">Close</button></form><div class="settings-content"><p>VISION uses approved accounts. Contact your workspace owner to reset your password through Supabase Authentication.</p><p>Use the same approved email after your password has been reset.</p></div></dialog>
 <footer id="workspaceFooter">Local workspace · Export a backup before moving browsers or folders.</footer>
 <!-- Cloud bundle injected by build.cjs -->
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="ui.js?v=6"></script>
 </body></html>
-

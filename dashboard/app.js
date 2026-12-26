@@ -88,7 +88,7 @@ function render() {
  $('rows').replaceChildren(); $('stats').replaceChildren();
  for (const s of ['All',...statuses]) {
   const n = s === 'All' ? leads.length : leads.filter(l=>l.status===s).length;
-  const box = element('span',s+' '+n); box.className='stat'; $('stats').append(box);
+  const box = element('button',s+' '+n); box.type='button'; box.className='stat'; box.setAttribute('aria-pressed',String(($('filter').value||'All')===s)); box.onclick=()=>{$('filter').value=s==='All'?'':s;render();}; $('stats').append(box);
  }
  const q=$('search').value.toLowerCase(), filter=$('filter').value;
  const country=$('countryFilter').value, category=$('categoryFilter').value.toLowerCase(), from=$('dateFrom').value, to=$('dateTo').value;
@@ -97,37 +97,34 @@ function render() {
   const date=istDate(l.addedAt); if(country && l.country!==country || category && !l.category.toLowerCase().includes(category) || (from && (!date || date<from)) || (to && (!date || date>to))) return;
   if (filter && l.status!==filter || ![l.name,l.niche,l.city].join(' ').toLowerCase().includes(q)) return;
   const tr=element('tr'), a=element('td'), b=element('td'), c=element('td'), d=element('td'), e=element('td');
-  if(business){
-   const open=element('button',l.name||'View lead');
-   open.className='openLead';open.onclick=()=>showLead(l);
-   a.append(open,element('small','View all 29 details'));
-   b.append(element('strong',l.category||l.niche),element('p',[l.city,l.country].filter(Boolean).join(', ')));
-   c.append(element('p',l.email),element('p',l.phone));
-   tr.className='lead';
-   tr.onclick=event=>{if(!event.target.closest('button,select,a,input,label,option'))showLead(l);};
-  }else{
-  a.append(element('strong',l.name));
-  for (const f of ['website','source','googleProfile','instagram','facebook','reddit','xProfile','threads','otherProfiles']) { const url=safeUrl(l[f]); if(url) { const link=element('a',f); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; a.append(element('br'),link); } }
-  for(const line of l.directoryListings.split('\n')) { const parts=line.split('|'); const url=safeUrl((parts[1]||'').trim()); if(url){const link=element('a',parts[0].trim()||'Directory');link.href=url;link.target='_blank';link.rel='noopener noreferrer';a.append(element('br'),link);} }
-  if(l.contact) a.append(element('p',l.contact)); if(l.phone) a.append(element('p','Phone: '+l.phone)); if(l.email) a.append(element('p','Email: '+l.email)); if(l.googleRating) a.append(element('p','Google rating: '+l.googleRating));
-  b.textContent=[l.category,l.niche,l.city,l.country,istTime(l.addedAt)].filter(Boolean).join(' / ');
-  if(l.outreachMessage)c.append(element('p','Outreach message: '+l.outreachMessage)); if(l.outreachEnglishSummary)c.append(element('p','English summary: '+l.outreachEnglishSummary)); if(l.possibleGaps)c.append(element('p','Possible gaps (verify): '+l.possibleGaps)); c.append(element('p',l.evidence),element('p',l.opportunity)); if(l.budget)c.append(element('p','Budget: '+l.budget)); if(l.currentTools)c.append(element('p','Current tools: '+l.currentTools)); if(l.checked) c.append(element('small',l.checked));
-  }
-  const select=element('select'); statuses.forEach(s=>{const o=element('option',s);o.selected=s===l.status;select.append(o);});
+  const open=element('button',l.name||'View record'); open.type='button';
+  open.className='openLead';open.onclick=()=>showLead(l);
+  const monogram=element('span',(l.name||'?').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase());monogram.className='company-monogram';monogram.setAttribute('aria-hidden','true');
+  const title=element('div');title.append(open,element('small',l.niche||'View all 29 details'));
+  const heading=element('div');heading.className='company-heading';heading.append(monogram,title);a.append(heading);
+  b.append(element('strong',l.category||'Unassigned'),element('p',[l.city,l.country].filter(Boolean).join(', ')||'Location not provided'),element('small',istTime(l.addedAt)));
+  if(business)c.append(element('p',l.email||l.contact||'No contact provided'),element('p',l.phone));
+  else c.append(element('p',l.opportunity||l.evidence||l.contact||'View record for details'));
+  tr.className='lead';
+  tr.onclick=event=>{if(!event.target.closest('button,select,a,input,label,option'))showLead(l);};
+  const select=element('select'); select.setAttribute('aria-label','Status for '+(l.name||'record')); select.dataset.status=l.status; statuses.forEach(s=>{const o=element('option',s);o.selected=s===l.status;select.append(o);});
   select.onchange=async()=>{const next={...l,status:select.value};if(hosted){const ok=await cloudOperation(async epoch=>{const row=await cloud.update(view,l._id,l._revision,payload(next),identity(next)); if(epoch===cloudEpoch){leads[i]=cloudRecord(row);render();}});if(!ok)render();}else{l.status=select.value;save();render();}};d.append(select);
-  const edit=element('button','Edit');edit.className='secondary';edit.onclick=()=>openEditor(i);
-  const del=element('button','Delete');del.className='secondary';del.onclick=async()=>{if(!confirm('Delete this lead?'))return;if(hosted){await cloudOperation(async epoch=>{await cloud.remove(view,l._id,l._revision);if(epoch===cloudEpoch){leads.splice(i,1);render();}});}else{leads.splice(i,1);save();render();}};
+  const edit=element('button','Edit');edit.className='secondary';edit.setAttribute('aria-label','Edit '+(l.name||'record'));edit.onclick=()=>openEditor(i);
+  const del=element('button','Delete');del.className='secondary danger';del.setAttribute('aria-label','Delete '+(l.name||'record'));del.onclick=async()=>{if(!confirm('Delete this lead?'))return;if(hosted){await cloudOperation(async epoch=>{await cloud.remove(view,l._id,l._revision);if(epoch===cloudEpoch){leads.splice(i,1);render();}});}else{leads.splice(i,1);save();render();}};
   e.append(edit,del);tr.append(a,b,c,d,e);$('rows').append(tr);
  });
  if (!$('rows').children.length) {const tr=element('tr'),td=element('td',view==='jobs'?'No matching jobs. Import a file or add a job.':'No matching leads. Import a file or add a lead.');td.colSpan=5;tr.append(td);$('rows').append(tr);}
+ window.visionUI?.refresh(leads,view);
 }
 function openEditor(i) {
- if(hosted && (!cloudReady || cloudBusy))return; editing=i;$('editorNotice').textContent=''; const l=leads[i] || normalize({niche:$('niche').value,city:$('location').value});
+ if(hosted && (!cloudReady || cloudBusy))return; editing=i;$('editorNotice').textContent=''; $('editorTitle').textContent=(i<0?'Add ':'Edit ')+(view==='jobs'?'job':view==='candidates'?'candidate':'lead'); const l=leads[i] || normalize({niche:$('niche').value,city:$('location').value});
  $('editFields').replaceChildren();
  for(const f of fields) {
   if(f==='addedAt') continue;
-  const label=element('label',f[0].toUpperCase()+f.slice(1));
-  const input=element(['directoryListings','outreachMessage','outreachEnglishSummary'].includes(f)?'textarea':(['status','country'].includes(f)?'select':'input'));input.name=f;input.value=l[f];
+  const labels=Object.assign({},...Object.values(groups));
+  const label=element('label',labels[f]||f);
+  if(['evidence','opportunity','possibleGaps','source','directoryListings','outreachMessage','outreachEnglishSummary'].includes(f)) label.className='long-field';
+  const input=element(['evidence','opportunity','possibleGaps','source','directoryListings','outreachMessage','outreachEnglishSummary'].includes(f)?'textarea':(['status','country'].includes(f)?'select':'input'));input.name=f;input.id='field-'+f;input.value=l[f];
   if(f==='status') {statuses.forEach(s=>{const o=element('option',s);o.selected=s===l[f];input.append(o);});}
   if(f==='country') {['','India','USA'].forEach(s=>{const o=element('option',s||'Choose country');o.value=s;o.selected=s===l.country;input.append(o);});}
   if(f==='outreachEnglishSummary') input.placeholder='Brief English summary of the outreach message';

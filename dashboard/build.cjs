@@ -12,7 +12,8 @@ async function main() {
   const dist = path.join(root, 'dist');
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(dist, { recursive: true });
-  for (const file of ['app.js', 'style.css']) fs.copyFileSync(path.join(root, file), path.join(dist, file));
+  for (const file of ['app.js', 'ui.js', 'style.css']) fs.copyFileSync(path.join(root, file), path.join(dist, file));
+  fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace('<html lang="en">', '<html lang="en" data-cloud="true">')
     .replace('<main id="workspace">', '<main id="workspace" hidden inert>')

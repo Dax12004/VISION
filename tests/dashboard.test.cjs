@@ -2,15 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-class Element {
- constructor(tag='div'){this.tag=tag;this.children=[];this.value='';this.textContent='';}
- append(...x){this.children.push(...x);}
- replaceChildren(...x){this.children=x;}
- showModal(){} close(){} click(){}
-}
-const nodes=new Map(), storage=new Map();
+const {Element,documentMock}=require('./dom-mock.cjs');
+const nodes=new Map(), storage=new Map([['vision-leads-v1','[]']]);
 const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
-const context={document:{getElementById:get,createElement:t=>new Element(t)},window:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URL,Blob,setTimeout:()=>{},console,confirm:()=>true,prompt:()=> 'Manufacturer'};
+const context={document:documentMock(get),location:{pathname:'/index.html'},window:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URL,Blob,setTimeout:()=>{},console,confirm:()=>true,prompt:()=> 'Manufacturer'};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dashboard/app.js'),'utf8'),context);
 (async()=>{

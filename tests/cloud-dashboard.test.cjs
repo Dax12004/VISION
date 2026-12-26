@@ -3,13 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const app = fs.readFileSync(path.join(__dirname,'../dashboard/app.js'),'utf8');
-class Element {
-  constructor(){this.children=[];this.value='';this.textContent='';this.hidden=false;this.elements=[];}
-  append(...x){this.children.push(...x);}
-  replaceChildren(...x){this.children=x;}
-  showModal(){this.open=true;}
-  close(){this.open=false;}
-}
+const {Element,documentMock}=require('./dom-mock.cjs');
 const makeRow=(id,name,kind='business',revision=1)=>({id,kind,revision,payload:{name,category:'Manufacturer',country:'India',addedAt:'2026-12-25T20:00:00Z'}});
 function setup(){
   const nodes=new Map(), data={business:[makeRow('1','Existing')],candidates:[makeRow('2','Candidate','candidates')],jobs:[]};
@@ -24,7 +18,7 @@ function setup(){
     remove:async(kind,id,revision)=>{if(fail)throw Error('Network failure');const i=data[kind].findIndex(r=>r.id===id&&r.revision===revision);if(i<0)throw Error('Changed on another device');data[kind].splice(i,1);},
     signOut:async()=>callback('SIGNED_OUT',null)
   };
-  const context={document:{documentElement:{dataset:{cloud:'true'}},getElementById:get,createElement:()=>new Element()},window:{visionCloud:cloud},localStorage:{getItem(){storageReads++;throw Error('Forbidden local reads');},setItem(){storageWrites++;throw Error('Forbidden local writes');}},URL,Blob,setTimeout:fn=>fn(),console,confirm:()=>{confirmations++;return true;},prompt:()=> 'Manufacturer'};
+  const context={document:{...documentMock(get),documentElement:{dataset:{cloud:'true'}}},location:{pathname:'/index.html'},window:{visionCloud:cloud},localStorage:{getItem(){storageReads++;throw Error('Forbidden local reads');},setItem(){storageWrites++;throw Error('Forbidden local writes');}},URL,Blob,setTimeout:fn=>fn(),console,confirm:()=>{confirmations++;return true;},prompt:()=> 'Manufacturer'};
   vm.createContext(context);vm.runInContext(app,context);
   return {get,data,run:code=>vm.runInContext(code,context),setAccess:v=>access=v,setFail:v=>fail=v,counts:()=>({storageReads,storageWrites,confirmations}),emit:(event,session)=>callback(event,session)};
 }

@@ -4,7 +4,7 @@
   "description": "VISION authenticated dashboard build",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node ../tests/dashboard.test.cjs && node ../tests/cloud-dashboard.test.cjs"
+    "test": "node ../tests/dashboard.test.cjs && node ../tests/cloud-dashboard.test.cjs && node ../tests/build.test.cjs"
   },
   "type": "commonjs",
   "dependencies": {
